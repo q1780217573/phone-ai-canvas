@@ -3,6 +3,7 @@ import { SEED_PROMPTS, parsePlaceholders } from './prompts'
 import { JIEQI_PROMPTS } from '../data/jieqi'
 import { PROMPT_PACK } from '../data/prompt-pack'
 import { PROMPT_PACK_2 } from '../data/prompt-pack2'
+import { PROMPT_PACK_3 } from '../data/prompt-pack3'
 
 export type ImageRec = {
   id: string
@@ -115,7 +116,7 @@ export function ensureSeed(): Promise<void> {
 }
 
 /** 内置词库版本：改了 jieqi / pack 的正文就 +1，老设备下次启动会自动覆盖正文 */
-const SEED_VERSION = 3
+const SEED_VERSION = 4
 
 async function doSeed() {
   const now = Date.now()
@@ -175,7 +176,21 @@ async function doSeed() {
     updatedAt: now + 300 + i,
   }))
 
-  const rows = [...jieqi, ...pack, ...pack2, ...base]
+  // 第三批：3D 超写实 CG 旗袍角色设定图（四视图排版）
+  const pack3 = PROMPT_PACK_3.map((p, i) => ({
+    id: `pack3-${i}`,
+    title: p.title,
+    category: p.category,
+    body: p.body,
+    placeholders: parsePlaceholders(p.body),
+    tags: ['旗袍', '角色设定'] as string[],
+    useCount: 0,
+    fav: 0 as const,
+    createdAt: now + 400 + i,
+    updatedAt: now + 400 + i,
+  }))
+
+  const rows = [...jieqi, ...pack, ...pack2, ...pack3, ...base]
   const exist = new Set((await db.prompts.toCollection().primaryKeys()).map(String))
   const missing = rows.filter((r) => !exist.has(r.id))
   if (missing.length) {
@@ -189,7 +204,7 @@ async function doSeed() {
   // 词库改过正文时，覆盖老设备上的内置条目（保留使用次数与收藏状态）
   const ver = Number((await db.meta.get('seedVersion'))?.value ?? 1)
   if (ver < SEED_VERSION) {
-    for (const j of [...jieqi, ...pack, ...pack2, ...base]) {
+    for (const j of [...jieqi, ...pack, ...pack2, ...pack3, ...base]) {
       await db.prompts.update(j.id, { body: j.body, placeholders: j.placeholders })
     }
     await db.meta.put({ key: 'seedVersion', value: String(SEED_VERSION) })

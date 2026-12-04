@@ -16,7 +16,7 @@ export function fillTemplate(body: string, values: Record<string, string>): stri
   })
 }
 
-export const CATEGORIES = ['节气', '人像', '风景', '产品', '插画', '家居', '宠物', '风格', '文字', '其它'] as const
+export const CATEGORIES = ['节气', '旗袍', '人像', '风景', '产品', '插画', '家居', '宠物', '风格', '文字', '其它'] as const
 
 export const SEED_PROMPTS: Array<{
   title: string
