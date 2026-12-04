@@ -116,7 +116,7 @@ export function ensureSeed(): Promise<void> {
 }
 
 /** 内置词库版本：改了 jieqi / pack 的正文就 +1，老设备下次启动会自动覆盖正文 */
-const SEED_VERSION = 4
+const SEED_VERSION = 5
 
 async function doSeed() {
   const now = Date.now()
